@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cybersecurity Portfolio</title>
+  <style>
+    /* Reset */
+    * {margin:0; padding:0; box-sizing:border-box;}
+    body, html {
+      width:100%; min-height:100%;
+      font-family:'Segoe UI', sans-serif;
+      font-size:18px; line-height:1.6;
+      overflow-x:hidden;
+      background:#87CEFA; /* sky blue */
+      color:hsla(270, 6%, 93%, 0.916);
+      scroll-behavior: smooth;
+    }
+
+    h3 {
+      color: rgba(29, 243, 79, 0.908);
+      text-shadow: 0 0 6px rgba(29,243,79,0.6);
+    }
+
+    /* Background puzzle */
+    .background {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      background: url('blue-puzzle.jpg') repeat center center;
+      background-size: 250px 250px;
+      z-index:0;
+      filter: brightness(0.3);
+    }
+
+    /* Spark canvas */
+    #sparkCanvas {
+      position: fixed; top:0; left:0; width:100%; height:100%;
+      pointer-events:none;
+      z-index:1;
+    }
+
+    /* Container */
+    .book-container {
+      position: relative;
+      z-index:2;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 50px;
+      padding: 50px 20px;
+      align-items: center;
+    }
+
+    /* Glass sections */
+    .glass-section {
+      width: 80%;
+      max-width: 900px;
+      margin: 0 auto;
+      background: rgba(194, 193, 212, 0.1);
+      border-radius: 15px;
+      padding: 40px;
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(4, 36, 84, 0.5);
+      box-shadow: 0 0 25px rgba(232, 232, 50, 0.65), 0 0 25px rgba(245, 232, 87, 0.75);
+      text-align: center;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, opacity 0.8s ease, transform 0.8s ease;
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    .glass-section.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Hover glow */
+    .glass-section:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 35px rgba(255,255,255,0.85), 0 0 35px rgba(192,192,192,0.8);
+    }
+
+    /* Water text animation */
+    .water-text {
+      font-size: 32px;
+      font-weight: bold;
+      background: linear-gradient(45deg, #e5e9ea,#00f0ff,#eff1f2);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      animation: textPlay 3s infinite linear;
+    }
+    @keyframes textPlay {
+      0%,100% {background-position:0% 50%; transform:translateY(0);}
+      25% {transform:translateY(-2px);}
+      50% {transform:translateY(2px);}
+      75% {transform:translateY(-1px);}
+    }
+
+    /* About Section */
+    .about-content {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 20px;
+    }
+    .about-content p {
+      max-width: 600px;
+      text-align: center;
+    }
+
+    /* Photo container */
+    .photo-container {
+      width: 180px; height: 180px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 3px solid rgba(238, 234, 208, 0.7);
+      box-shadow: 0 0 20px rgba(237, 234, 234, 0.6), 0 0 15px rgba(138, 181, 240, 0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+    .photo-container img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .photo-container:hover {
+      transform: scale(1.3);
+      box-shadow: 0 0 30px rgba(34, 89, 228, 0.7), 0 0 25px rgba(192,192,192,0.6);
+    }
+
+    /* Responsive */
+    @media(min-width:900px){
+      .about-content {flex-direction: row; text-align:left;}
+      .about-content p {margin-left:30px;}
+    }
+
+    /* Card grids */
+    .service-grid, .project-grid {
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:center;
+      gap:30px;
+    }
+
+    /* Base glass card styling */
+    .glass-card {
+      width: 250px;
+      background: rgba(135,206,250,0.2);
+      border-radius: 15px;
+      padding: 25px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255,215,0,0.3);
+      box-shadow: 0 0 20px rgba(0,0,0,0.5), 0 0 20px rgba(12,11,11,0.4);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      text-align:center;
+      position: relative;
+      cursor: default;
+    }
+
+    /* Fiery gold certificate border */
+    @keyframes fireBorderMove {
+      0% {
+        border-image-source: linear-gradient(270deg,
+          #fff700, #ffb600, #ff7300, #ff3300, #fff700);
+      }
+      100% {
+        border-image-source: linear-gradient(630deg,
+          #fff700, #ffb600, #ff7300, #ff3300, #fff700);
+      }
+    }
+
+    .glass-card.certificate {
+      border: 2mm solid transparent;
+      border-image-slice: 1;
+      border-image-source: linear-gradient(270deg,
+        #fff700, #ffb600, #ff7300, #ff3300, #fff700);
+      animation: fireBorderMove 2s linear infinite;
+      box-shadow: 0 0 40px 2px #ff8300d1;
+      cursor: pointer;
+      border-radius: 15px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card.certificate:hover {
+      filter: drop-shadow(0 0 20px #ffaa33);
+      transform: scale(1.08);
+      box-shadow: 0 0 50px 5px #ffbb33cc;
+    }
+
+    /* Silver bright border for other glass cards */
+    @keyframes silverBorderGlow {
+      0% {
+        border-image-source: linear-gradient(270deg,
+          #c0c0c0, #b3deef, #b1bffe, #c0c0c0);
+      }
+      100% {
+        border-image-source: linear-gradient(450deg,
+          #f5f5f5, #d9d9d9, #c0c0c0, #f5f5f5);
+      }
+    }
+
+    .glass-card.silver-glass {
+      border: 1mm solid transparent;
+      border-image-slice: 1;
+      border-image-source: linear-gradient(270deg,
+        #c0c0c0, #d9d9d9, #f5f5f5, #c0c0c0);
+      animation: silverBorderGlow 3s ease-in-out infinite alternate;
+      box-shadow: inset 0 0 35px 3px #d0d0d033, 0 0 12px 3px #e0e0e04f;
+      cursor: default;
+      border-radius: 15px;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .glass-card.silver-glass:hover {
+      box-shadow: inset 0 0 65px 4px #b9b9b9bb, 0 0 18px 4px #d9d9d9cc;
+      transform: scale(1.04);
+    }
+
+    /* Certificate buttons */
+    .cert-buttons {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+    .cert-button {
+      background: #ffb600dd;
+      border-radius: 6px;
+      border: none;
+      padding: 8px 16px;
+      color: #2c1e05;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.95rem;
+      transition: background 0.3s ease;
+      box-shadow: 0 0 10px #ffaa55;
+    }
+    .cert-button:hover {
+      background: #ffc844;
+      box-shadow: 0 0 15px #ffa833;
+    }
+
+    /* Modal preview */
+    #previewModal {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100vw; height: 100vh;
+      background: rgba(0,0,0,0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+    #previewModal img {
+      max-width: 90vw;
+      max-height: 90vh;
+      border-radius: 10px;
+      box-shadow: 0 0 60px #ffb600;
+      border: 4px solid #ffb600;
+    }
+    #previewModal.active {
+      display: flex;
+    }
+    #previewModalClose {
+      position: absolute;
+      top: 24px;
+      right: 24px;
+      background: #ffb600cc;
+      border: none;
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      font-size: 1.4rem;
+      color: #3a2300;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 12px #cca020;
+      z-index: 1001;
+    }
+
+    /* Contact form */
+    .contact-form {
+      display:flex;
+      flex-direction:column;
+      gap:15px;
+    }
+    .contact-form input, .contact-form textarea {
+      background: rgba(255,255,255,0.95);
+      border:1px solid rgba(255,215,0,0.4);
+      border-radius:8px;
+      padding:12px;
+      color:#0077ff;
+      font-size:16px;
+      backdrop-filter: blur(5px);
+      transition: border 0.2s ease, box-shadow 0.2s ease;
+    }
+    .contact-form input:focus, .contact-form textarea:focus {
+      border-color:#00c6ff;
+      box-shadow:0 0 8px rgba(0,198,255,0.6);
+      outline:none;
+    }
+    .contact-form button {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f1f111, #c4ce0d);
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      color: #fff;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .contact-form button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(252, 228, 12, 0.704);
+    }
+
+    /* Ripple effect */
+    .ripple {
+      position: absolute;
+      border-radius: 50%;
+      transform: scale(0);
+      animation: ripple-animation 0.6s linear;
+      background: rgba(255, 255, 255, 0.6);
+      pointer-events: none;
+    }
+    @keyframes ripple-animation {
+      to {
+        transform: scale(4);
+        opacity: 0;
+      }
+    }
+
+    /* Footer */
+    .footer {
+      text-align:center;
+      color:#bedee1;
+      padding:20px 0;
+      font-size:14px;
+      opacity:0.8;
+    }
+  </style>
+</head>
+<body>
+
+<div class="background"></div>
+<canvas id="sparkCanvas"></canvas>
+
+<div class="book-container">
+
+  <!-- About -->
+  <section class="glass-section about-section">
+    <h2 class="section-title water-text">About Me</h2>
+    <div class="about-content">
+      <div class="photo-container">
+        <img src="me.png" alt="ankit banshiwal" />
+      </div>
+      <p>Hello! I am a cybersecurity freelancer specializing in ethical hacking, penetration testing, and secure system design. I help businesses protect digital assets and secure networks.</p>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="glass-section">
+    <h2 class="section-title water-text">Services</h2>
+    <div class="service-grid">
+      <div class="glass-card silver-glass">
+        <h3>Penetration Testing</h3>
+        <p>Identify vulnerabilities before attackers do.</p>
+      </div>
+      <div class="glass-card silver-glass">
+        <h3>Network Security</h3>
+        <p>Secure your network infrastructure.</p>
+      </div>
+      <div class="glass-card silver-glass">
+        <h3>Cybersecurity Consulting</h3>
+        <p>Expert advice to improve security posture.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="glass-section">
+    <h2 class="section-title water-text">Project</h2>
+    <div class="service-grid">
+      <div class="glass-card silver-glass">
+        <h3>Sensor-integrated bridge</h3>
+      </div>
+      <div class="glass-card certificate" tabindex="0">
+        <h3>Certificate</h3>
+        <div class="cert-buttons">
+          <button class="cert-button" onclick="downloadPDF('Tech-Expo.pdf')">Download PDF</button>
+          <button class="cert-button" onclick="showPreview('Tech-Expo.jpg')">Preview</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Certificates -->
+  <section class="glass-section">
+    <h2 class="section-title water-text">Certificates</h2>
+    <div class="project-grid">
+      <div class="glass-card certificate" tabindex="0">
+        <h3>EC-COUNCIL</h3>
+        <div class="cert-buttons">
+          <button class="cert-button" onclick="downloadPDF('ec-council.pdf')">Download PDF</button>
+          <button class="cert-button" onclick="showPreview('ec-council.jpg')">Preview</button>
+        </div>
+      </div>
+      <div class="glass-card certificate" tabindex="0">
+        <h3>Course complete</h3>
+        <div class="cert-buttons">
+          <button class="cert-button" onclick="downloadPDF('course-complete.pdf')">Download PDF</button>
+          <button class="cert-button" onclick="showPreview('course-complete.jpg')">Preview</button>
+        </div>
+      </div>
+      <div class="glass-card certificate" tabindex="0">
+        <h3>Cybersecurity</h3>
+        <div class="cert-buttons">
+          <button class="cert-button" onclick="downloadPDF('cybersecurity.pdf')">Download PDF</button>
+          <button class="cert-button" onclick="showPreview('cybersecurity.jpg')">Preview</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="glass-section">
+    <h2 class="section-title water-text">Contact Me</h2>
+    <form class="contact-form" onsubmit="event.preventDefault()">
+      <input type="text" placeholder="Your Name" required name="name" />
+      <input type="email" placeholder="Your Email" required name="email" />
+      <textarea placeholder="Your Message" rows="5" required name="message"></textarea>
+      <button type="submit">Send Message</button>
+    </form>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer glass-section">
+    <p>&copy; 2025 Ankit Banshiwal – Cybersecurity Freelance Portfolio</p>
+  </footer>
+
+</div>
+
+<!-- Image Preview Modal -->
+<div id="previewModal">
+  <button id="previewModalClose" aria-label="Close preview">&times;</button>
+  <img id="previewImage" alt="Certificate preview" />
+</div>
+
+<script>
+  // Spark particles animation code
+  const canvas = document.getElementById('sparkCanvas');
+  const ctx = canvas.getContext('2d');
+
+  function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resizeCanvas();
+  window.addEventListener('resize', resizeCanvas);
+
+  const sparks = [];
+  const sparkCount = 500;
+
+  for (let i = 0; i < sparkCount; i++) {
+    sparks.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      radius: Math.random() * 2 + 1,
+      color: Math.random() > 0.5 ? "gold" : "silver",
+      dx: (Math.random() - 0.5) * 0.7,
+      dy: (Math.random() - 0.5) * 0.7,
+      alpha: Math.random() * 0.8 + 0.2,
+      pulse: Math.random() * 0.05 + 0.02
+    });
+  }
+
+  function animateSparks() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    sparks.forEach((s) => {
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${s.color === "gold" ? "255,215,0" : "192,192,192"}, ${s.alpha})`;
+      ctx.fill();
+
+      s.x += s.dx;
+      s.y += s.dy;
+
+      if (s.x < 0 || s.x > canvas.width) s.dx *= -1;
+      if (s.y < 0 || s.y > canvas.height) s.dy *= -1;
+
+      s.alpha += s.pulse * (Math.random() > 0.5 ? 1 : -1);
+      if (s.alpha > 1) s.alpha = 1;
+      if (s.alpha < 0.2) s.alpha = 0.2;
+    });
+
+    requestAnimationFrame(animateSparks);
+  }
+  animateSparks();
+
+  // Intersection Observer for scroll reveal
+  const sections = document.querySelectorAll('.glass-section');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1 });
+
+  sections.forEach(section => observer.observe(section));
+
+  // Certificate PDF download
+  function downloadPDF(filename) {
+    const link = document.createElement('a');
+    link.href = filename;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  // Preview modal
+  const previewModal = document.getElementById('previewModal');
+  const previewImage = document.getElementById('previewImage');
+  const previewModalClose = document.getElementById('previewModalClose');
+
+  function showPreview(imgSrc) {
+    previewImage.src = imgSrc;
+    previewModal.classList.add('active');
+  }
+
+  previewModalClose.addEventListener('click', () => {
+    previewModal.classList.remove('active');
+    previewImage.src = '';
+  });
+
+  previewModal.addEventListener('click', e => {
+    if (e.target === previewModal) {
+      previewModal.classList.remove('active');
+      previewImage.src = '';
+    }
+  });
+</script>
+</body>
+</html>
